@@ -2,7 +2,7 @@
 /* Backfills featured images for seeded posts missing one. Runs detached; logs progress. */
 const fs = require("fs");
 const path = require("path");
-const BASE = (process.env.WP_BASE_URL || "https://dev-tech-pulse-cms.pantheonsite.io").replace(/\/+$/, "");
+const BASE = (process.env.WP_BASE_URL || "https://tech-magazine.arts-benin.com").replace(/\/+$/, "");
 const USER = (process.env.WP_USERNAME || "").trim();
 const PASS = (process.env.WP_APP_PASSWORD || "").trim();
 const TIMEOUT = 20000;

@@ -26,7 +26,7 @@ preview deployments should read the same CMS):
 
 | Name | Value |
 | ---- | ----- |
-| `NEXT_PUBLIC_WORDPRESS_API_URL` | `https://dev-tech-pulse-cms.pantheonsite.io/graphql` |
+| `NEXT_PUBLIC_WORDPRESS_API_URL` | `https://tech-magazine.arts-benin.com/graphql` |
 
 Vercel dashboard path: **Project → Settings → Environment Variables**.
 Paste the name and value exactly, select the Production (and Preview)

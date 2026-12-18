@@ -64,7 +64,7 @@ const nextConfig: NextConfig = {
       },
       {
         protocol: "https",
-        hostname: "dev-tech-pulse-cms.pantheonsite.io",
+        hostname: "tech-magazine.arts-benin.com",
         pathname: "/**",
       },
       {

@@ -3,7 +3,7 @@
 const fs = require("fs");
 const path = require("path");
 
-const DEFAULT_BASE_URL = "https://dev-tech-pulse-cms.pantheonsite.io";
+const DEFAULT_BASE_URL = "https://tech-magazine.arts-benin.com";
 const PREMIUM_TAG = { name: "Premium", slug: "premium" };
 const TIMEOUT_MS = 15000;
 const PAUSE_MS = 300;

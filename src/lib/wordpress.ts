@@ -16,7 +16,7 @@
  */
 
 const DEFAULT_GRAPHQL_ENDPOINT =
-  "https://dev-tech-pulse-cms.pantheonsite.io/graphql";
+  "https://tech-magazine.arts-benin.com/graphql";
 
 /**
  * WPGraphQL endpoint. Override with the `NEXT_PUBLIC_WORDPRESS_API_URL`

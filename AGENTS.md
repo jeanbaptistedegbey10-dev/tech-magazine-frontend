@@ -14,7 +14,7 @@ This block is written and re-added by `next dev` — verify at `node_modules/nex
 - Name: TechPulse Magazine
 - Tech Stack: Next.js 16.3.5 (App Router, Turbopack), TypeScript, Tailwind CSS v4, Shadcn UI (`base-nova` style over Base UI), Framer Motion 13, WPGraphQL (Pantheon WordPress)
 - Root Path: `D:\tech-magazine-frontend`
-- CMS: `https://dev-tech-pulse-cms.pantheonsite.io/graphql` (WP site title: "Actu Plus", 39 published posts after Phase 1 seeding: 11 legacy + 28 seeded)
+- CMS: `https://tech-magazine.arts-benin.com/graphql` (WP site title: "Actu Plus", 39 published posts after Phase 1 seeding: 11 legacy + 28 seeded)
 
 ## Current Status
 - [x] Next.js initialized with App Router & TypeScript
