@@ -8,9 +8,11 @@ import { revalidatePath, revalidateTag } from "next/cache";
  * Vercel drops the stale Next.js data cache without waiting for the ISR
  * window to expire.
  *
- * Authentication: a shared secret, checked either as a query parameter
- * (`?secret=…`) or as an `Authorization` header (`Bearer <secret>`). The same
- * value must be set in the `REVALIDATION_SECRET` environment variable on Vercel.
+ * Authentication: a shared secret, checked in this order:
+ *   1. header `x-revalidation-secret` (Next.js/Fetch normalise les noms de headers en minuscules)
+ *   2. body JSON `body.secret`
+ *   3. query parameter `?secret=…` (optionnel, tests manuels)
+ * The same value must be set in the `REVALIDATION_SECRET` environment variable on Vercel.
  *
  * This route honours the project auth contract: it never throws and never
  * exposes internals. Unknown or missing secrets get a 401; valid requests get
@@ -33,11 +35,18 @@ function normalizeBearer(raw: string | null | undefined): string | null {
   return raw.trim();
 }
 
-function resolveSecret(request: NextRequest): string | null {
-  const querySecret = request.nextUrl.searchParams.get("secret");
-  const headerSecret = normalizeBearer(request.headers.get("authorization"));
-  if (querySecret && querySecret === SECRET) return querySecret;
+function resolveSecret(request: NextRequest, bodySecret?: string | null): string | null {
+  // 1. Header x-revalidation-secret (Next.js/Fetch normalise les noms de headers en minuscules)
+  const headerSecret = request.headers.get("x-revalidation-secret");
   if (headerSecret && headerSecret === SECRET) return headerSecret;
+
+  // 2. Body JSON body.secret
+  if (bodySecret && bodySecret === SECRET) return bodySecret;
+
+  // 3. Query param ?secret= (optionnel, tests manuels)
+  const querySecret = request.nextUrl.searchParams.get("secret");
+  if (querySecret && querySecret === SECRET) return querySecret;
+
   return null;
 }
 
@@ -105,7 +114,12 @@ export async function GET(request: NextRequest): Promise<NextResponse<Revalidati
 }
 
 export async function POST(request: NextRequest): Promise<NextResponse<RevalidationPayload>> {
-  const secret = resolveSecret(request);
+  // Le corps ne peut être lu qu'une fois : on le parse une seule fois,
+  // on extrait body.secret pour l'authentification, puis on s'en sert pour le ciblage.
+  const body = await request.json().catch(() => null);
+  const bodySecret = (body as { secret?: string | null | undefined })?.secret ?? null;
+
+  const secret = resolveSecret(request, bodySecret);
 
   if (!secret) {
     return NextResponse.json(
@@ -117,7 +131,6 @@ export async function POST(request: NextRequest): Promise<NextResponse<Revalidat
   let paths: string[] = [];
 
   try {
-    const body = await request.json().catch(() => null);
     const target = (body as { type?: string; path?: string | null | undefined } | null)?.type?.trim()
       || (body as { path?: string | null | undefined })?.path?.trim()
       || "";
