@@ -252,6 +252,8 @@ type WPRawPost = {
   date: string | null;
   excerpt: string | null;
   content: string | null;
+  /** Reading time in minutes exposed by the TechPulse Revalidate WPGraphQL plugin (nullable; absent on installs without the plugin). */
+  readingTime?: number | null;
   author: {
     node: {
       name: string | null;
@@ -291,8 +293,11 @@ type WPRawAuthor = {
 /**
  * Selection set shared by every post query.
  *
- * `content` is requested in listings on purpose: it is the only reliable source
- * for the reading-time estimate (WPGraphQL exposes no word count). The payload is
+ * `content` is still requested in listings because WPGraphQL exposes no word
+ * count and it feeds the local reading-time estimate used as a fallback. The
+ * TechPulse Revalidate plugin also exposes a `readingTime` Int field on the post
+ * node: when the plugin is installed, `raw.readingTime` wins (when defined and
+ * > 0) and the local estimate only kicks in as a fallback. The payload is
  * cached for {@link POSTS_REVALIDATE_SECONDS}, so the cost is paid once per hour.
  */
 const POST_FIELDS = `
@@ -304,6 +309,7 @@ const POST_FIELDS = `
   date
   excerpt
   content
+  readingTime
   author { node { name slug description avatar { url } } }
   categories(first: 1) { nodes { databaseId name slug count } }
   tags(first: 20) { nodes { databaseId name slug count } }
@@ -761,7 +767,10 @@ function toPost(raw: WPRawPost): Post {
     tags,
     isPremium: toPostPremium(tags),
     image: toPostImage(raw, title),
-    readingTime: estimateReadingTime(raw.content, raw.excerpt, title),
+    readingTime:
+      typeof raw.readingTime === "number" && raw.readingTime > 0
+        ? raw.readingTime
+        : estimateReadingTime(raw.content, raw.excerpt, title),
     href: `/blog/${slug}`,
   };
 }
